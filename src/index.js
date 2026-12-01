@@ -20,8 +20,8 @@ const renderContriesList = countries => {
   const markup = countries
     .map(country => {
       return `<li class="country-item">
-          <div class="country-flag"><img src="${country.flags.svg}" width="70"/></div>
-          <p>${country.name.official}</p>
+          <div class="country-flag"><img src="${country.flag.url_svg}" width="70"/></div>
+          <p>${country.names.official}</p>
       </li>`;
     })
     .join('');
@@ -29,15 +29,15 @@ const renderContriesList = countries => {
 };
 
 const renderContryInfo = country => {
-  console.log(country);
+  console.log(country.languages);
   const markup = `
     <div class="country-name">
-      <div class="country-flag"><img src="${country.flags.svg}" width="70"/></div>
-      <p>${country.name.official}</p>
+      <div class="country-flag"><img src="${country.flag.url_svg}" width="70"/></div>
+      <p>${country.names.official}</p>
     </div>
     <p><b>Capital</b>: ${country.capital}</p>
     <p><b>Population</b>: ${country.population}</p>
-    <p><b>Languages</b>: ${Object.values(country.languages).join(', ')} </p>
+    <p><b>Languages</b>: ${Object.values(country.languages).map(i=> i.name).join(', ')} </p>
   `;
   countryInfoEl.innerHTML = markup;
 };
@@ -56,7 +56,11 @@ const onSearchInput = e => {
     return;
   }
   fetchCountries(trimedSearchCountry)
-    .then(countries => {
+    .then(result => {
+      console.log(result.data.objects);
+      const countries = result.data.objects
+      console.log(countries);
+      
       if (countries.length === 1) {
         renderContryInfo(countries[0]);
         return;
@@ -68,7 +72,10 @@ const onSearchInput = e => {
       }
       renderContriesList(countries);
     })
-    .catch(() => Notify.failure('Oops, there is no country with that name', notifyOptions));
+    .catch((err) => {
+      console.log(err);
+      
+      Notify.failure('Oops, there is no country with that name', notifyOptions)});
 };
 
 searchInputEl.addEventListener('input', debounce(onSearchInput, DEBOUNCE_DELAY));
